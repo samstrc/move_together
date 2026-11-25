@@ -33,9 +33,10 @@ services:
       # The OpenAI key for Dolly: set in the Render dashboard, never in git.
       - key: LLM_API_KEY
         sync: false
-      # The website's address, so the browser may call the API (CORS).
+      # The website and the iOS app (capacitor://localhost), so they may call
+      # the API (CORS).
       - key: FRONTEND_ORIGINS
-        value: https://move-together-9hq4.onrender.com
+        value: https://move-together-9hq4.onrender.com,capacitor://localhost
 
   # React frontend, built once and served as static files.
   - type: web

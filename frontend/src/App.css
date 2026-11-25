@@ -263,13 +263,14 @@
 /* ---------- Public pages: navbar, hero, footer ---------- */
 .navbar {
   position: sticky;
-  top: 0;
   z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin: 12px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  /* Below the status bar / notch when there is one (iOS app, iPhone Safari) */
+  top: env(safe-area-inset-top);
+  margin: calc(12px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
   padding: 10px 12px 10px 18px;
   border-radius: var(--radius-pill);
 }
@@ -656,7 +657,9 @@
 .auth-page {
   display: flex;
   justify-content: center;
-  padding: clamp(32px, 8vh, 88px) 16px;
+  /* Side insets keep the card clear of a status bar in a corner (iPhone
+     Duo unfolded) or the notch in landscape */
+  padding: clamp(32px, 8vh, 88px) max(16px, env(safe-area-inset-right)) clamp(32px, 8vh, 88px) max(16px, env(safe-area-inset-left));
 }
 
 .auth-card {
@@ -698,14 +701,14 @@
 
 .sidebar {
   position: sticky;
-  top: var(--s4);
+  top: calc(var(--s4) + env(safe-area-inset-top));
   z-index: 10;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   width: 256px;
-  height: calc(100dvh - 2 * var(--s4));
-  margin: var(--s4) 0 var(--s4) max(var(--s4), env(safe-area-inset-left));
+  height: calc(100dvh - 2 * var(--s4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: calc(var(--s4) + env(safe-area-inset-top)) 0 var(--s4) max(var(--s4), env(safe-area-inset-left));
   padding: var(--s5) var(--s4) var(--s4);
   border-radius: var(--radius-xl);
   overflow-y: auto;
@@ -862,7 +865,7 @@
 .app-content {
   flex: 1;
   min-width: 0;
-  padding: var(--s7) max(clamp(24px, 4vw, 56px), env(safe-area-inset-right)) var(--s7) clamp(16px, 3vw, 40px);
+  padding: calc(var(--s7) + env(safe-area-inset-top)) max(clamp(24px, 4vw, 56px), env(safe-area-inset-right)) calc(var(--s7) + env(safe-area-inset-bottom)) clamp(16px, 3vw, 40px);
 }
 
 .page {
@@ -890,8 +893,8 @@
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  padding-top: var(--s6);
-  padding-bottom: var(--s4);
+  padding-top: calc(var(--s6) + env(safe-area-inset-top));
+  padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom));
 }
 
 .full-height .page {
@@ -2903,9 +2906,9 @@ a.dolly-card-title:hover {
   .sidebar {
     align-items: center;
     width: 92px;
-    height: calc(100dvh - 2 * var(--s3));
-    top: var(--s3);
-    margin: var(--s3) 0 var(--s3) max(var(--s3), env(safe-area-inset-left));
+    height: calc(100dvh - 2 * var(--s3) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    top: calc(var(--s3) + env(safe-area-inset-top));
+    margin: calc(var(--s3) + env(safe-area-inset-top)) 0 var(--s3) max(var(--s3), env(safe-area-inset-left));
     padding: var(--s4) 8px var(--s3);
   }
 
@@ -2988,11 +2991,11 @@ a.dolly-card-title:hover {
   }
 
   .app-content {
-    padding: var(--s6) max(var(--s5), env(safe-area-inset-right)) calc(var(--s6) + env(safe-area-inset-bottom)) var(--s3);
+    padding: calc(var(--s6) + env(safe-area-inset-top)) max(var(--s5), env(safe-area-inset-right)) calc(var(--s6) + env(safe-area-inset-bottom)) var(--s3);
   }
 
   .app-content.full-height {
-    padding-top: var(--s5);
+    padding-top: calc(var(--s5) + env(safe-area-inset-top));
     padding-bottom: calc(var(--s3) + env(safe-area-inset-bottom));
   }
 
@@ -3102,6 +3105,25 @@ a.dolly-card-title:hover {
     grid-column: 2;
     grid-row: 1 / span 3;
   }
+}
+
+/* ---------- iOS app (Capacitor) ---------- */
+/* Feels like an app, not a web page: no rubber-band scrolling of the whole
+   page, no long-press link previews, and no text selection outside inputs. */
+html.native,
+html.native body {
+  overscroll-behavior: none;
+}
+
+html.native body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.native :is(input, textarea, select, .chat-bubble, .item-notes-content) {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* Less motion when the user asks for it */
