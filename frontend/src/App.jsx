@@ -13,6 +13,7 @@ import Budget from './pages/Budget.jsx'
 import Dolly from './pages/Dolly.jsx'
 import Group from './pages/Group.jsx'
 import NewGroup from './pages/NewGroup.jsx'
+import DollyShopping from './pages/DollyShopping.jsx'
 import Profile from './pages/Profile.jsx'
 import NotFound from './pages/NotFound.jsx'
 import './App.css'
@@ -38,6 +39,8 @@ function App() {
         <Route path="/group" element={<Group />} />
         {/* Not in the sidebar: reached from the Group page's "Create group" */}
         <Route path="/group/new" element={<NewGroup />} />
+        {/* Not in the sidebar: Dolly shopping for a new group's list (from the survey) */}
+        <Route path="/group/shopping" element={<DollyShopping />} />
         <Route path="/profile" element={<Profile />} />
       </Route>
 

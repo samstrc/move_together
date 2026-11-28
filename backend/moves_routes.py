@@ -8,13 +8,15 @@ import secrets
 from datetime import date
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from psycopg import Connection
 from psycopg.rows import DictRow
 from pydantic import BaseModel, ConfigDict, Field
 
+import dolly_shopping
 from auth_routes import get_current_user, require_member
 from db import get_db
+from survey import SurveyIn, save_survey
 
 router = APIRouter(prefix="/moves", tags=["moves"])
 
@@ -23,6 +25,8 @@ class MoveIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     destination: str | None = Field(default=None, max_length=255)
     target_date: date | None = None
+    # The new-group survey's answers, if they took it (see survey.py)
+    survey: SurveyIn | None = None
 
 
 class MoveUpdate(BaseModel):
@@ -92,6 +96,7 @@ def list_my_moves(user: dict = Depends(get_current_user), db: Connection[DictRow
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_move(
     body: MoveIn,
+    background_tasks: BackgroundTasks,
     user: dict = Depends(get_current_user),
     db: Connection[DictRow] = Depends(get_db, scope="function"),
 ):
@@ -113,6 +118,12 @@ def create_move(
         "INSERT INTO invitations (move_id, invited_by, code) VALUES (%s, %s, %s)",
         (move["move_id"], user["user_id"], new_invite_code(db)),
     )
+    if body.survey is not None:
+        move.update(save_survey(db, move["move_id"], body.survey))
+        if move["shopping_tasks"]:
+            # Background tasks run after the response is sent, which is after
+            # get_db (scope="function") has committed the run and its tasks.
+            background_tasks.add_task(dolly_shopping.start_soon, move["move_id"])
     return move
 
 

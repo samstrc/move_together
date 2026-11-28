@@ -26,12 +26,14 @@ function GroupContent({ user, move, selectMove, reloadMoves }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [error, setError] = useState('')
-  // The new-group page sends you here with the group it just made.
-  const [message, setMessage] = useState(() =>
-    move && location.state?.createdMoveId === move.move_id
-      ? `Created ${move.name}. Share the invite code with your roommates.`
-      : '',
-  )
+  // The new-group page sends you here with the group it just made (and how
+  // many items its survey added, if it took one).
+  const [message, setMessage] = useState(() => {
+    if (!move || location.state?.createdMoveId !== move.move_id) return ''
+    const added = location.state.itemsAdded
+    if (added == null) return `Created ${move.name}. Share the invite code with your roommates.`
+    return `Created ${move.name} and added ${added} placeholder ${added === 1 ? 'item' : 'items'} to your Shared List. Share the invite code with your roommates.`
+  })
 
   // Say it once: refreshing or coming back later shouldn't repeat it.
   useEffect(() => {

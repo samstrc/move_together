@@ -19,6 +19,7 @@ from psycopg.rows import DictRow
 
 from auth_routes import router as auth_router
 from budget_routes import router as budget_router
+import dolly_shopping
 from db import get_db, pool
 from dolly_routes import router as dolly_router
 from items_routes import router as items_router
@@ -29,7 +30,9 @@ from moves_routes import router as moves_router
 async def lifespan(app: FastAPI):
     """Open the database connection pool, then close it on shutdown."""
     pool.open()
+    await dolly_shopping.resume()
     yield
+    await dolly_shopping.stop()
     pool.close()
 
 
@@ -51,6 +54,7 @@ app.include_router(moves_router)
 app.include_router(items_router)
 app.include_router(budget_router)
 app.include_router(dolly_router)
+app.include_router(dolly_shopping.router)
 
 
 @app.exception_handler(ForeignKeyViolation)
