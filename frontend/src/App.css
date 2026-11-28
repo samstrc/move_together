@@ -672,6 +672,11 @@
   font-size: 30px;
 }
 
+/* "Log in to continue" when a page sent you here */
+.auth-card .auth-note {
+  margin: -12px 0 20px;
+}
+
 .auth-card .btn {
   width: 100%;
   min-height: 48px;
@@ -2556,6 +2561,241 @@ a.dolly-card-title:hover {
 
 .member-form .member-name {
   flex-basis: 100%;
+}
+
+/* ---------- New group wizard: one question card at a time ---------- */
+.wizard {
+  max-width: 680px;
+  margin: clamp(0px, 3vh, 32px) auto 0;
+}
+
+/* A quiet "< Back" above the card */
+.wizard-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  margin: 0 0 var(--s3) -10px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font: 600 15px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-2) ease, color var(--dur-2) ease;
+}
+
+.wizard-back:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .wizard-back:hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--ink);
+  }
+}
+
+.card.wizard-card {
+  container-type: inline-size;
+  padding: var(--s6);
+  animation: pop-in var(--dur-3) var(--ease-out) both;
+}
+
+.wizard-card .box-label {
+  margin-bottom: var(--s5);
+}
+
+/* Each question is a big label over its box */
+.wizard-question {
+  position: relative;
+  gap: 10px;
+  margin-bottom: var(--s6);
+}
+
+/* Problems sit in the space under the box, so the boxes below don't move
+   when one appears (and a click can't land on the wrong thing) */
+.wizard-question .field-error {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+}
+
+.wizard-question label {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.wizard-question input {
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.wizard-question input[aria-invalid='true'] {
+  border-color: var(--error-mark);
+}
+
+.field-error {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--error-text);
+  animation: fade-in var(--dur-2) ease both;
+}
+
+.wizard-next {
+  width: 100%;
+}
+
+.wizard-title {
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.wizard-title:focus {
+  outline: none;
+}
+
+.wizard-lead {
+  margin-top: var(--s2);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.wizard-lead strong {
+  color: var(--ink);
+}
+
+/* Two square choices, side by side and centered (stacked when narrow) */
+.wizard-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 280px));
+  justify-content: center;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+
+.wizard-option {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  aspect-ratio: 1;
+  padding: var(--s5) var(--s4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--dur-2) var(--ease-spring),
+    border-color var(--dur-2) ease,
+    box-shadow var(--dur-2) ease,
+    background-color var(--dur-2) ease;
+  animation: pop-in var(--dur-3) var(--ease-out) 60ms both;
+}
+
+.wizard-option + .wizard-option {
+  animation-delay: 130ms;
+}
+
+.wizard-option-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 4px;
+  border-radius: var(--radius);
+  background: var(--blue-50);
+  color: var(--blue-700);
+  transition: background-color var(--dur-2) ease, transform var(--dur-3) var(--ease-spring);
+}
+
+.wizard-option-title {
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.wizard-option-text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.wizard-option .box-label {
+  margin: 4px 0 0;
+}
+
+@media (hover: hover) {
+  .wizard-option:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--blue-700);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .wizard-option:hover:not(:disabled) .wizard-option-icon {
+    background: var(--blue-100);
+    transform: scale(1.06);
+  }
+}
+
+.wizard-option:active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: var(--dur-1);
+}
+
+/* Not available (yet): faded, but its "Coming soon" label stays clear */
+.wizard-option:disabled {
+  cursor: not-allowed;
+  background: var(--sunk);
+}
+
+.wizard-option:disabled:not(.is-busy) > :not(.box-label) {
+  opacity: 0.72;
+}
+
+/* The choice being saved stays bright while it works */
+.wizard-option.is-busy {
+  cursor: progress;
+  background: var(--surface);
+  border-color: var(--blue-700);
+}
+
+.wizard-error {
+  margin: var(--s5) 0 0;
+}
+
+@container (max-width: 560px) {
+  .wizard-options {
+    grid-template-columns: minmax(0, 300px);
+    margin-top: var(--s5);
+  }
+}
+
+@media (max-width: 599.98px) {
+  .card.wizard-card {
+    padding: var(--s5) var(--s4);
+  }
+
+  .wizard-question label {
+    font-size: 19px;
+  }
+
+  .wizard-title {
+    font-size: 24px;
+  }
 }
 
 /* ---------- Motion ---------- */

@@ -1,12 +1,14 @@
-import { useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
+import { Icon } from '../components/Icons.jsx'
 import { api } from '../api.js'
 import { useApi } from '../hooks/useApi.js'
 import { formatDate } from '../utils/format.js'
 
-// Group details, members, inviting people, leaving/deleting, and
-// creating/joining a group. Without a group, only join/create show.
+// Group details, members, inviting people, leaving/deleting, and joining a
+// group. Without a group, only join and create show. Creating a group
+// happens on its own page (/group/new, see NewGroup.jsx).
 //
 // Who can do what (the backend enforces this too):
 //   - Everyone: edit move details, set their own move-in date, leave.
@@ -21,8 +23,20 @@ function Group() {
 
 function GroupContent({ user, move, selectMove, reloadMoves }) {
   const details = useApi(move ? `/moves/${move.move_id}` : null)
+  const location = useLocation()
+  const navigate = useNavigate()
   const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
+  // The new-group page sends you here with the group it just made.
+  const [message, setMessage] = useState(() =>
+    move && location.state?.createdMoveId === move.move_id
+      ? `Created ${move.name}. Share the invite code with your roommates.`
+      : '',
+  )
+
+  // Say it once: refreshing or coming back later shouldn't repeat it.
+  useEffect(() => {
+    if (location.state?.createdMoveId) navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
 
   // "Edit details" form (filled in when you click Edit)
   const [editing, setEditing] = useState(false)
@@ -30,10 +44,8 @@ function GroupContent({ user, move, selectMove, reloadMoves }) {
   const [editDestination, setEditDestination] = useState('')
   const [editDate, setEditDate] = useState('')
 
-  // "Join" and "Create" forms
+  // "Join" form
   const [joinCode, setJoinCode] = useState('')
-  const [newName, setNewName] = useState('')
-  const [newDate, setNewDate] = useState('')
 
   const group = details.data
   const isOwner = group?.my_role === 'owner'
@@ -159,23 +171,23 @@ function GroupContent({ user, move, selectMove, reloadMoves }) {
     }
   }
 
-  async function handleCreate(event) {
-    event.preventDefault()
-    const created = await save(
-      () => api('/moves', { method: 'POST', body: { name: newName, target_date: newDate || null } }),
-      `Created ${newName}. Share the invite code with your roommates.`,
-    )
-    if (created) {
-      setNewName('')
-      setNewDate('')
-      selectMove(created.move_id)
-      reloadMoves()
-    }
-  }
-
   return (
     <>
-      <PageHeader title="Group" subtitle="Manage who's moving and the move details." />
+      <PageHeader
+        title="Group"
+        subtitle={
+          move
+            ? "Manage who's moving and the move details."
+            : "Join your roommates' group with their invite code, or start a new one for your move."
+        }
+      >
+        {move && (
+          <Link to="/group/new" className="btn btn-ghost">
+            <Icon name="plus" size={18} />
+            Create group
+          </Link>
+        )}
+      </PageHeader>
 
       {(error || details.error) && <p className="form-error">{error || details.error}</p>}
       {message && <p className="form-success">{message}</p>}
@@ -260,54 +272,49 @@ function GroupContent({ user, move, selectMove, reloadMoves }) {
               ))}
             </ul>
           </section>
-
-          <section className="card">
-            <h2>Leave or delete</h2>
-            <div className="button-row">
-              <button type="button" className="btn btn-ghost" onClick={leaveGroup}>Leave group</button>
-              {isOwner && (
-                <button type="button" className="btn btn-danger" onClick={deleteGroup}>Delete group</button>
-              )}
-            </div>
-            <p className="muted">
-              {isOwner
-                ? 'Transfer ownership before leaving. Deleting removes the group for everyone.'
-                : 'Your past expenses stay in the budget after you leave.'}
-            </p>
-          </section>
         </>
       )}
 
-      {!move && (
-        <section className="card narrow">
-          <h2>Get started</h2>
-          <p>Join your roommates' group with their invite code, or create a new group for your move.</p>
-        </section>
+      {/* Waits for the group's details, so the cards don't jump around */}
+      {(!move || group || details.error) && (
+        <div className="two-column">
+          <form className="card" onSubmit={handleJoin}>
+            <h2>Join a group</h2>
+            <label className="field">
+              Invite code
+              <input placeholder="MOVE-0000" value={joinCode} onChange={(e) => setJoinCode(e.target.value)} required />
+            </label>
+            <button type="submit" className="btn btn-primary">Join</button>
+          </form>
+
+          {move && group ? (
+            <section className="card">
+              <h2>Leave or delete</h2>
+              <div className="button-row">
+                <button type="button" className="btn btn-ghost" onClick={leaveGroup}>Leave group</button>
+                {isOwner && (
+                  <button type="button" className="btn btn-danger" onClick={deleteGroup}>Delete group</button>
+                )}
+              </div>
+              <p className="muted">
+                {isOwner
+                  ? 'Transfer ownership before leaving. Deleting removes the group for everyone.'
+                  : 'Your past expenses stay in the budget after you leave.'}
+              </p>
+            </section>
+          ) : !move ? (
+            // No group yet: making one is the other way to get started.
+            <section className="card">
+              <h2>Start a new group</h2>
+              <p>Set up your move in a few quick steps, then share the invite code with your roommates.</p>
+              <Link to="/group/new" className="btn btn-primary">
+                <Icon name="plus" size={18} />
+                Create group
+              </Link>
+            </section>
+          ) : null}
+        </div>
       )}
-
-      <div className="two-column">
-        <form className="card" onSubmit={handleJoin}>
-          <h2>Join a group</h2>
-          <label className="field">
-            Invite code
-            <input placeholder="MOVE-0000" value={joinCode} onChange={(e) => setJoinCode(e.target.value)} required />
-          </label>
-          <button type="submit" className="btn btn-primary">Join</button>
-        </form>
-
-        <form className="card" onSubmit={handleCreate}>
-          <h2>Create a new group</h2>
-          <label className="field">
-            Group name
-            <input placeholder="e.g. Summer sublet" value={newName} onChange={(e) => setNewName(e.target.value)} required />
-          </label>
-          <label className="field">
-            Move date
-            <input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} />
-          </label>
-          <button type="submit" className="btn btn-primary">Create</button>
-        </form>
-      </div>
     </>
   )
 }

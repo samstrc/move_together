@@ -16,7 +16,8 @@ function loadSavedMoveId() {
 }
 
 // Wraps the logged-in pages: sidebar on the left, current page on the right.
-// Sends you to /login if you aren't logged in or your session has expired.
+// Sends you to /login if you aren't logged in or your session has expired
+// (and back to the page you wanted once you've logged in).
 //
 // It also loads your groups ("moves") and keeps track of which one is
 // selected. Pages get all of this with:
@@ -40,8 +41,8 @@ function AppLayout() {
   const { data: moves, error: movesError, reload: reloadMoves } = useApi(loggedIn ? '/moves' : null)
 
   // Ask the backend who the saved token belongs to. A 401 means the token
-  // expired or is invalid, so log out. Other errors (e.g. the backend is
-  // down) don't log you out.
+  // expired or is invalid, so log out, then come back here after logging in.
+  // Other errors (e.g. the backend is down) don't log you out.
   useEffect(() => {
     if (!loggedIn) return
     api('/auth/me')
@@ -49,7 +50,7 @@ function AppLayout() {
       .catch((err) => {
         if (err.status === 401) {
           clearToken()
-          navigate('/login', { replace: true })
+          navigate('/login', { replace: true, state: { from: window.location.pathname } })
         }
       })
   }, [loggedIn, navigate])
@@ -66,9 +67,10 @@ function AppLayout() {
     prefetch('/categories')
   }, [prefetchMoveId])
 
-  // No token at all: go straight to the login page.
+  // No token at all: go straight to the login page, and come back to this
+  // page afterwards (e.g. a link to /group/new opened while logged out).
   if (!loggedIn) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace state={{ from: pathname }} />
   }
 
   // The saved group if you're still in it, otherwise your first group.

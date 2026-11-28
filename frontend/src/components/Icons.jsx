@@ -43,7 +43,23 @@ const paths = {
     </>
   ),
   chevronDown: <path d="m7 10 5 5 5-5" />,
+  chevronLeft: <path d="m15 6-6 6 6 6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  // A taped moving box: a group that starts out empty
+  box: (
+    <>
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" />
+      <path d="m4 7.5 8 4.5 8-4.5M12 12v9M8 5.25l8 4.5" />
+    </>
+  ),
+  // A checklist with a sparkle: a group set up with help (survey or Dolly)
+  clipboardSparkle: (
+    <>
+      <path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+      <rect x="9" y="2.5" width="6" height="3.5" rx="1" />
+      <path d="M12 9.5c.35 1.9 1.25 2.8 3.1 3.15-1.85.35-2.75 1.25-3.1 3.15-.35-1.9-1.25-2.8-3.1-3.15 1.85-.35 2.75-1.25 3.1-3.15z" />
+    </>
+  ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   plus: <path d="M12 5v14M5 12h14" />,
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />,
