@@ -68,6 +68,11 @@ or enter the parts separately: host `localhost`, port `5432`, database
   `docker compose down -v && docker compose up -d`. This deletes all data.
 - **Your data is kept** between `docker compose down` and `up`. Only `down -v`
   wipes it.
+- **Changing the schema**: also add the change as a numbered file in
+  `db/migrations` (e.g. `002_add_something.sql`) that only adds things. The
+  hosted database on Render keeps its data between deploys, so it never
+  reruns `init.sql`; instead `backend/init_db.py` runs any migrations it
+  hasn't had yet on every deploy.
 - **Inside Docker, the backend uses `db` as the host instead of `localhost`**,
   because `localhost` inside a container means that container itself.
   `compose.yaml` sets this for you, so `backend/.env` keeps the `localhost`
