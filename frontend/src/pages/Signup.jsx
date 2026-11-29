@@ -1,9 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { api, setToken } from '../api.js'
+import { returnPath } from '../utils/nav.js'
 
 function Signup() { // React componenet called Signup
   const navigate = useNavigate()
+  const location = useLocation()
+  // The page that sent you to log in (e.g. /group/new), if any.
+  const from = returnPath(location.state, null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -29,8 +33,9 @@ function Signup() { // React componenet called Signup
       // 4. Store the login token (signup logs you in right away)
       setToken(data.access_token)
 
-      // 5. Navigate only if signup succeeded
-      navigate('/group')
+      // 5. Navigate only if signup succeeded: back to the page you were
+      // trying to open, or the Group page to create or join a group
+      navigate(from ?? '/group', { replace: Boolean(from) })
     } catch (err) {
       setError(err.message) // e.g. "An account with that email already exists"
     } finally {
@@ -42,6 +47,9 @@ function Signup() { // React componenet called Signup
     <main className="auth-page">
       <form className="card auth-card" onSubmit={handleSubmit}>
         <h1>Create an account</h1>
+        {from === '/group/new' && (
+          <p className="muted auth-note">Make an account first, then you can start your group.</p>
+        )}
 
         <label className="field">
           Name
@@ -65,7 +73,7 @@ function Signup() { // React componenet called Signup
         </button>
 
         <p className="auth-switch">
-          Already have an account? <Link to="/login">Log in</Link>
+          Already have an account? <Link to="/login" state={location.state}>Log in</Link>
         </p>
       </form>
     </main>

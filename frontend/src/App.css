@@ -672,6 +672,11 @@
   font-size: 30px;
 }
 
+/* "Log in to continue" when a page sent you here */
+.auth-card .auth-note {
+  margin: -12px 0 20px;
+}
+
 .auth-card .btn {
   width: 100%;
   min-height: 48px;
@@ -716,59 +721,11 @@
   padding: 0 var(--s2);
 }
 
-.group-btn {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--s2);
-  width: 100%;
-  min-height: 48px;
-  margin: var(--s5) 0 var(--s4);
-  padding: 9px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: 600 14px/1.3 var(--sans);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--dur-2) ease, transform var(--dur-2) var(--ease-spring);
-}
-
-.group-btn-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.group-btn small {
-  display: block;
-  color: var(--text-2);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.group-btn .icon {
-  color: var(--text-2);
-  transition: transform var(--dur-3) var(--ease-out);
-}
-
-.group-btn[aria-expanded='true'] .icon {
-  transform: rotate(180deg);
-}
-
-@media (hover: hover) {
-  .group-btn:hover {
-    border-color: var(--blue-700);
-  }
-}
-
 .sidebar-links {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  margin-top: var(--s5);
 }
 
 .sidebar-link {
@@ -956,17 +913,9 @@
 }
 
 .sheet.open .sheet-list > *,
-.sheet.open > h2,
 .sheet.open > .btn {
   animation: rise var(--dur-3) var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 30ms + 40ms);
-}
-
-.sheet h2 {
-  margin: 0 0 var(--s2) var(--s2);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
 }
 
 .sheet-list {
@@ -995,20 +944,8 @@
   transition: background-color var(--dur-2) ease, transform var(--dur-2) var(--ease-spring);
 }
 
-.sheet-item-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sheet-item.current {
-  background: var(--blue-50);
-  color: var(--blue-700);
-}
-
 @media (hover: hover) {
-  .sheet-item:hover:not(.current) {
+  .sheet-item:hover {
     background: var(--sunk);
   }
 }
@@ -1365,6 +1302,7 @@
 
 /* ---------- Tables (Shared List, Budget) ---------- */
 .table-card {
+  position: relative; /* keeps hidden header labels inside the scrolling */
   overflow-x: auto;
 }
 
@@ -1521,6 +1459,13 @@ tr.is-done .item-name-cell {
 .item-action-remove {
   background: var(--error-bg);
   color: var(--error-text);
+}
+
+/* On the Shared List, all three (notes, edit, remove) are the edit button's
+   blue. The Group page keeps its colored ones. */
+.list-actions .item-action-button {
+  background: var(--blue-50);
+  color: var(--blue-700);
 }
 
 @media (hover: hover) {
@@ -2558,6 +2503,1150 @@ a.dolly-card-title:hover {
   flex-basis: 100%;
 }
 
+/* ---------- New group wizard: one question card at a time ---------- */
+.wizard {
+  max-width: 680px;
+  margin: clamp(0px, 3vh, 32px) auto 0;
+}
+
+/* A quiet "< Back" above the card */
+.wizard-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  margin: 0 0 var(--s3) -10px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font: 600 15px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-2) ease, color var(--dur-2) ease;
+}
+
+.wizard-back:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .wizard-back:hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--ink);
+  }
+}
+
+.card.wizard-card {
+  container-type: inline-size;
+  padding: var(--s6);
+  animation: pop-in var(--dur-3) var(--ease-out) both;
+}
+
+/* Each question is a big label over its box */
+.wizard-question {
+  position: relative;
+  gap: 10px;
+  margin-bottom: var(--s6);
+}
+
+/* Problems sit in the space under the box, so the boxes below don't move
+   when one appears (and a click can't land on the wrong thing) */
+.wizard-question .field-error {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+}
+
+.wizard-question label {
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.wizard-question input {
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.wizard-question input[aria-invalid='true'] {
+  border-color: var(--error-mark);
+}
+
+.field-error {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--error-text);
+  animation: fade-in var(--dur-2) ease both;
+}
+
+.wizard-next {
+  width: 100%;
+}
+
+.wizard-title {
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.wizard-title:focus {
+  outline: none;
+}
+
+.wizard-lead {
+  margin-top: var(--s2);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.wizard-lead strong {
+  color: var(--ink);
+}
+
+/* Two big choices, a little taller than wide, side by side and centered
+   (stacked when narrow) */
+.wizard-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 280px));
+  justify-content: center;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+
+.wizard-option {
+  position: relative;
+  /* clip, not hidden: still cuts off the press ripple, but lets the box
+     grow taller than 5:6 if the words need it */
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  aspect-ratio: 5 / 6;
+  padding: var(--s5) var(--s4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--dur-2) var(--ease-spring),
+    border-color var(--dur-2) ease,
+    box-shadow var(--dur-2) ease,
+    background-color var(--dur-2) ease;
+  animation: pop-in var(--dur-3) var(--ease-out) 60ms both;
+}
+
+.wizard-option + .wizard-option {
+  animation-delay: 130ms;
+}
+
+.wizard-option-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 4px;
+  border-radius: var(--radius);
+  background: var(--blue-50);
+  color: var(--blue-700);
+  transition: background-color var(--dur-2) ease, transform var(--dur-3) var(--ease-spring);
+}
+
+.wizard-option-title {
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.wizard-option-text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+@media (hover: hover) {
+  .wizard-option:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--blue-700);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .wizard-option:hover:not(:disabled) .wizard-option-icon {
+    background: var(--blue-100);
+    transform: scale(1.06);
+  }
+}
+
+.wizard-option:active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: var(--dur-1);
+}
+
+/* Not available (Dolly's shopping is off, or there's nothing for her to shop
+   for): faded, but a "Coming Soon" label stays clear */
+.wizard-option:disabled {
+  cursor: not-allowed;
+  background: var(--sunk);
+}
+
+.wizard-option:disabled:not(.is-busy) > :not(.box-label) {
+  opacity: 0.72;
+}
+
+.wizard-option .box-label {
+  margin: 4px 0 0;
+}
+
+/* The choice being saved stays bright while it works */
+.wizard-option.is-busy {
+  cursor: progress;
+  background: var(--surface);
+  border-color: var(--blue-700);
+}
+
+.wizard-error {
+  margin: var(--s5) 0 0;
+}
+
+@container (max-width: 560px) {
+  .wizard-options {
+    grid-template-columns: minmax(0, 300px);
+    margin-top: var(--s5);
+  }
+}
+
+@media (max-width: 599.98px) {
+  .card.wizard-card {
+    padding: var(--s5) var(--s4);
+  }
+
+  .wizard-question label {
+    font-size: 19px;
+  }
+
+  .wizard-title {
+    font-size: 24px;
+  }
+}
+
+/* ---------- New group survey: the questions on the wizard's cards ---------- */
+.survey-questions {
+  margin-top: var(--s5);
+}
+
+.survey-question + .survey-question {
+  margin-top: var(--s5);
+}
+
+.question-label {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.question-hint {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.survey-question .field-error {
+  margin-top: var(--s2);
+}
+
+/* A label on the left and its answer on the right (stacked when narrow) */
+.answer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+}
+
+.answer-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* A number with - and + buttons */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.stepper input {
+  width: 76px;
+  min-height: 48px;
+  padding: 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 18px/1 var(--sans);
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition: border-color var(--dur-2) ease, box-shadow var(--dur-3) var(--ease-out);
+}
+
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper input:focus {
+  outline: none;
+  border-color: var(--blue-700);
+  box-shadow: var(--focus-glow);
+}
+
+.stepper input[aria-invalid='true'] {
+  border-color: var(--error-mark);
+}
+
+.stepper-btn {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur-2) ease, transform var(--dur-2) var(--ease-spring);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .stepper-btn:hover:not(:disabled) {
+    background: var(--sunk);
+  }
+}
+
+.stepper-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  transition-duration: var(--dur-1);
+}
+
+/* Pill buttons that work like radio buttons: Yes / No, Have It / Need It /
+   Don't Use. The real radio button inside stays for keyboards, and its
+   label fills the pill, so all of it can be clicked. */
+.segmented {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--sunk);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font: 600 14px/1.1 var(--sans);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-2) ease,
+    color var(--dur-2) ease,
+    box-shadow var(--dur-2) ease;
+}
+
+.segment > label {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: inherit;
+  cursor: pointer;
+  transition: color var(--dur-2) ease;
+}
+
+.segment > input,
+.choice-chip input:is([type='checkbox'], [type='radio']),
+.tier-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(.segment, .choice-chip, .tier-option):has(> input:focus-visible) {
+  outline: 2.5px solid var(--blue-700);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .segment:hover:not(:has(> input:checked)) {
+    background: rgb(255 255 255 / 0.7);
+    color: var(--ink);
+  }
+}
+
+.segment:has(> input:checked) {
+  background: var(--blue-700);
+  color: var(--on-primary);
+  box-shadow: var(--shadow);
+}
+
+/* Solid colors, so a picked answer never looks like one you're hovering */
+.segment.tone-have:has(> input:checked) {
+  background: var(--success-text);
+}
+
+.segment.tone-skip:has(> input:checked) {
+  background: var(--text-2);
+}
+
+/* Something shown in place of a picked pill's text, e.g. how many you need
+   on Need It. The text stays underneath, unseen (screen readers still read
+   it), so the pill keeps its size. */
+.segment.is-covered > label {
+  color: transparent;
+}
+
+.segment-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  animation: fade-in var(--dur-2) ease both;
+}
+
+/* - number + on a picked Need It pill */
+.pill-stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+
+.pill-step {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.18);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-2) ease, transform var(--dur-2) var(--ease-spring);
+}
+
+.pill-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .pill-step:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.32);
+  }
+}
+
+.pill-step:active:not(:disabled) {
+  transform: scale(0.9);
+  transition-duration: var(--dur-1);
+}
+
+.pill-stepper input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font: 700 15px/1 var(--sans);
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition: background-color var(--dur-2) ease;
+}
+
+.pill-stepper input::-webkit-inner-spin-button,
+.pill-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pill-stepper input:focus {
+  outline: none;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.pill-step:focus-visible,
+.pill-stepper input:focus-visible {
+  outline: 2px solid var(--on-primary);
+  outline-offset: 1px;
+}
+
+.pill-stepper input[aria-invalid='true'] {
+  background: rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 0 0 2px var(--error-mark);
+}
+
+/* A card's list of items, one per row: the item, then its answer. The
+   answers are all the same width, wide enough for the number that replaces
+   Need It's text. */
+.item-answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.item-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.item-row .segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(96px, 1fr));
+}
+
+/* "Mark the 3 left as: Have It / Need It / Don't Use" */
+.answer-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  margin-top: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
+  background: var(--sunk);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+  animation: fade-in var(--dur-2) ease both;
+}
+
+/* Pick-several chips, e.g. kinds of pets */
+.choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.choice-chip.is-on {
+  background: var(--blue-50);
+  border-color: var(--blue-700);
+  color: var(--blue-800);
+}
+
+/* A checked "Other" pet: "Other: [what kind]", the box easing open to the
+   right of the word */
+.other-chip {
+  gap: 4px;
+  cursor: default;
+}
+
+.other-chip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.other-chip label:has(input:focus-visible) {
+  outline: 2.5px solid var(--blue-700);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.other-chip-input {
+  width: 8.5em;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--blue-300);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  animation: other-open var(--dur-3) var(--ease-out) both;
+}
+
+.other-chip-input::placeholder {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.other-chip-input:focus {
+  outline: none;
+  border-bottom-color: var(--blue-700);
+}
+
+@keyframes other-open {
+  from {
+    width: 0;
+    padding-inline: 0;
+    opacity: 0;
+  }
+}
+
+/* Price range: three cards, pick one */
+.tier-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
+}
+
+.tier-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s4);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease;
+}
+
+@media (hover: hover) {
+  .tier-option:hover:not(:has(input:checked)) {
+    border-color: var(--line-strong);
+  }
+}
+
+.tier-option:has(input:checked) {
+  border-color: var(--blue-700);
+  background: var(--blue-50);
+}
+
+.tier-mark {
+  color: var(--blue-700);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.tier-title {
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.tier-text {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.survey-next {
+  margin-top: var(--s6);
+}
+
+/* Narrow: the answers go full width under the item */
+@container (max-width: 520px) {
+  .item-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-row .segmented {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@container (max-width: 520px) {
+  .tier-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .segment > label {
+    min-height: 42px;
+  }
+
+  .pill-step,
+  .pill-stepper input {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pill-stepper input {
+    width: 100%;
+  }
+}
+
+/* ---------- Dolly shopping: the survey's last card, her shopping page, the list's banner ---------- */
+
+/* "Send Dolly shopping?": what she'll do, one step per line */
+.dolly-plan {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dolly-plan li {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.dolly-plan-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+/* Something to know before going on (it takes a while, it can't be undone) */
+.wizard-notice {
+  display: flex;
+  gap: var(--s3);
+  margin: var(--s5) 0 0;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--kraft-line);
+  border-radius: var(--radius);
+  background: var(--kraft);
+  color: var(--kraft-ink);
+  line-height: 1.45;
+}
+
+.wizard-notice .icon {
+  margin-top: 1px;
+}
+
+.wizard-notice strong {
+  color: inherit;
+}
+
+.wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s6);
+}
+
+@container (max-width: 520px) {
+  .wizard-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Her shopping page */
+.shopping-card .wizard-lead {
+  margin-bottom: 0;
+}
+
+/* The picture: Dolly wheeling her dolly down a store aisle while the shelves
+   slide past, and a box dropping onto her stack for every find. The sides
+   fade out, so shelves slide in and out of view softly. */
+.shop-scene {
+  position: relative;
+  max-width: 440px;
+  margin: var(--s5) auto 0;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(var(--blue-50), var(--surface) 92%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.shop-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shop-aisle {
+  opacity: 0.6;
+  animation: shop-aisle 5s linear infinite;
+}
+
+.shop-shelf {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.shop-shelf-board {
+  stroke: var(--kraft-line);
+  stroke-width: 2.5;
+}
+
+.shop-goods {
+  stroke: rgb(34 32 28 / 0.14);
+}
+
+.goods-a {
+  fill: var(--blue-100);
+}
+
+.goods-b {
+  fill: var(--kraft);
+}
+
+.goods-c {
+  fill: var(--blue-300);
+  fill-opacity: 0.55;
+}
+
+.shop-floor {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.shop-floor-marks {
+  stroke: var(--line-strong);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  opacity: 0.45;
+  animation: shop-floor 0.625s linear infinite;
+}
+
+/* A little bump as the wheel rolls */
+.shop-dolly {
+  animation: shop-bob 0.32s ease-in-out infinite alternate;
+}
+
+.shop-box rect,
+.shop-drop rect {
+  fill: var(--kraft);
+  stroke: var(--kraft-ink);
+  stroke-width: 1.5;
+}
+
+.shop-box path,
+.shop-drop path {
+  fill: none;
+  stroke: var(--kraft-ink);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.shop-box-mt rect {
+  fill: var(--blue-300);
+  stroke: var(--ink);
+}
+
+.shop-box-mt text {
+  font: 800 11px var(--sans);
+  fill: var(--ink);
+}
+
+.shop-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shop-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shop-wheel 1.57s linear infinite;
+}
+
+.shop-wheel circle {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.shop-wheel path {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.shop-drop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: shop-drop 1.2s var(--ease-out) both;
+}
+
+/* Done: everything stops, and a check pops up by the stack */
+.shop-scene.is-done :is(.shop-aisle, .shop-floor-marks, .shop-dolly, .shop-wheel) {
+  animation-play-state: paused;
+}
+
+.shop-done {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in var(--dur-3) var(--ease-spring) both;
+}
+
+.shop-done circle {
+  fill: var(--success-text);
+}
+
+.shop-done path {
+  fill: none;
+  stroke: var(--on-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes shop-aisle {
+  to {
+    transform: translateX(-160px);
+  }
+}
+
+@keyframes shop-floor {
+  to {
+    transform: translateX(-20px);
+  }
+}
+
+@keyframes shop-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes shop-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shop-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-10deg);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  55% {
+    transform: translateY(0) rotate(0);
+  }
+
+  66% {
+    transform: scale(1.1, 0.84);
+  }
+
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* The line under the picture, a new one every few seconds */
+.shopping-line {
+  margin: var(--s3) 0 0;
+  text-align: center;
+  font-weight: 650;
+  color: var(--blue-700);
+  animation: word-in var(--dur-3) var(--ease-out) both;
+}
+
+.shopping-progress {
+  margin-top: var(--s5);
+}
+
+.shopping-count {
+  margin: 0 0 var(--s2);
+  color: var(--text-2);
+}
+
+.shopping-count strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.shopping-bar {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sunk);
+  overflow: hidden;
+}
+
+.shopping-bar span {
+  display: block;
+  height: 100%;
+  min-width: 10px;
+  border-radius: inherit;
+  background: var(--blue-500);
+  transition: width var(--dur-4) var(--ease-out);
+}
+
+.shopping-looking {
+  margin: var(--s2) 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.recent-finds {
+  margin-top: var(--s5);
+}
+
+.recent-finds-title {
+  margin: 0 0 var(--s2);
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.recent-finds ul {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* New finds ease in at the top; the ones already shown stay put */
+.recent-find {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  animation: pop-in var(--dur-3) var(--ease-out) both;
+}
+
+.recent-find-picture {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+.recent-find-picture.is-missed {
+  background: var(--sunk);
+  color: var(--text-2);
+}
+
+.recent-find-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--surface);
+}
+
+.recent-find-text {
+  display: grid;
+  min-width: 0;
+}
+
+.recent-find-name {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.recent-find-detail {
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shopping-leave {
+  margin: var(--s5) 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.shopping-missed {
+  margin: var(--s5) 0 0;
+  line-height: 1.5;
+}
+
+/* On the Shared List while she's shopping */
+.shopping-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--blue-100);
+  border-radius: var(--radius);
+  background: var(--blue-50);
+  color: var(--ink);
+  animation: pop-in var(--dur-3) var(--ease-out) both;
+}
+
+.shopping-banner-icon {
+  display: grid;
+  place-items: center;
+  color: var(--blue-700);
+  animation: shop-bob 0.32s ease-in-out infinite alternate;
+}
+
+.shopping-banner-text {
+  flex: 1 1 240px;
+}
+
 /* ---------- Motion ---------- */
 @keyframes rise {
   from {
@@ -2692,7 +3781,7 @@ a.dolly-card-title:hover {
 }
 
 /* Everything tappable presses in a little, then springs back */
-:is(.btn, .chip, .tab, .rail-btn, .group-btn, .sheet-item, .sidebar-link, .item-action-button):active:not(:disabled) {
+:is(.btn, .chip, .tab, .rail-btn, .sheet-item, .sidebar-link, .item-action-button):active:not(:disabled) {
   transform: scale(0.96);
   transition-duration: var(--dur-1);
   transition-timing-function: ease-out;
@@ -2768,14 +3857,6 @@ a.dolly-card-title:hover {
     font-size: 16px;
   }
 
-  .m-header .group-btn {
-    width: auto;
-    max-width: 52%;
-    min-height: 44px;
-    margin: 0;
-    padding: 6px 10px;
-    font-size: 13px;
-  }
 
   .tabbar {
     transform: translateZ(0);
@@ -2978,7 +4059,6 @@ a.dolly-card-title:hover {
   }
 
   .sidebar .brand-text,
-  .sidebar .group-btn,
   .sidebar-user,
   .sidebar-footer > .btn,
   .sidebar-footer > .avatar {
@@ -3010,13 +4090,6 @@ a.dolly-card-title:hover {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .rail-group {
-    margin: var(--s4) 0 var(--s2);
-    border: 1px solid var(--line-strong);
-    background: var(--surface);
-    color: var(--ink);
   }
 
   .sidebar-links {
@@ -3071,8 +4144,7 @@ a.dolly-card-title:hover {
     padding: var(--s2) 6px;
   }
 
-  .sidebar .brand,
-  .rail-group {
+  .sidebar .brand {
     display: none;
   }
 
