@@ -1,6 +1,7 @@
 import { Link, useOutletContext } from 'react-router-dom'
 
 import PageHeader from '../components/PageHeader.jsx'
+import { NoGroupCard } from '../components/NoGroup.jsx'
 import { Icon } from '../components/Icons.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { useCountUp } from '../hooks/useCountUp.js'
@@ -42,18 +43,19 @@ function DashboardContent({ user, move }) {
   const stats = summary.data?.expense_stats
 
   // Shown in place of the data when there's no group yet.
-  const placeholder = moveId ? null : 'Create, join, or select a group to see your budget here.'
+  const placeholder = moveId ? null : 'Create or join a group to see your budget here.'
   const loading = Boolean(moveId) && summary.loading
 
   return (
     <>
       <PageHeader
         title={`Welcome back${firstName ? `, ${firstName}` : ''}`}
-        subtitle={move ? `You're planning ${move.name}.` : 'No group selected yet.'}
+        subtitle={move && `You're planning ${move.name}.`}
       />
 
       <div className="stack">
         {summary.error && <p className="form-error">{summary.error}</p>}
+        {!move && <NoGroupCard />}
 
         <section className="card attention" aria-labelledby="attention-heading">
           <div className="card-head">

@@ -26,7 +26,6 @@ from typing import Literal
 
 from agents import (Agent, ModelSettings, RunContextWrapper, Runner, WebSearchTool, function_tool,
                     set_default_openai_key)
-from agents.models import get_default_model_settings
 from dotenv import load_dotenv
 from fastapi import HTTPException
 from psycopg import Connection
@@ -41,6 +40,12 @@ from budget_routes import budget_summary
 load_dotenv()
 # backend/.env names the key LLM_API_KEY; the SDK would otherwise look for OPENAI_API_KEY.
 set_default_openai_key(os.environ["LLM_API_KEY"])
+
+# The model for the chat and for shopping (dolly_shopping.py). A small model
+# is plenty for looking things up, searching, and filling in a few fields, and
+# costs a fraction of the SDK's default (gpt-5.6-luna), which used up $10 of
+# credits in a few new groups. DOLLY_MODEL in backend/.env overrides it.
+MODEL = os.environ.get("DOLLY_MODEL", "gpt-5.4-mini")
 
 persona = """
 You are Dolly, the AI shopping and budgeting assistant in Move Together, an app
@@ -588,6 +593,7 @@ def show_products(
 agent = Agent[DollyContext](
     name="Dolly",
     instructions=instructions,
+    model=MODEL,
     tools=[
         # "low" reads fewer pages per search: much faster, still enough to
         # find a product's page and price.
@@ -596,10 +602,8 @@ agent = Agent[DollyContext](
         suggest_item, update_item, remove_item,
         show_products,
     ],
-    # Start from the SDK's settings for the default model (no extra reasoning,
-    # short answers: fast) and run one tool at a time, since the tools share
-    # one database connection and transaction.
-    model_settings=get_default_model_settings().resolve(ModelSettings(parallel_tool_calls=False)),
+    # One tool at a time: they share one database connection and transaction.
+    model_settings=ModelSettings(parallel_tool_calls=False),
 )
 
 query = "What do we still need, and what's left in the furniture budget?"

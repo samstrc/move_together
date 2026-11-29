@@ -43,9 +43,80 @@ const paths = {
     </>
   ),
   chevronDown: <path d="m7 10 5 5 5-5" />,
+  chevronLeft: <path d="m15 6-6 6 6 6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  // A taped moving box: a group that starts out empty
+  box: (
+    <>
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" />
+      <path d="m4 7.5 8 4.5 8-4.5M12 12v9M8 5.25l8 4.5" />
+    </>
+  ),
+  // A checklist with a sparkle: a group set up with help (survey or Dolly)
+  clipboardSparkle: (
+    <>
+      <path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2" />
+      <rect x="9" y="2.5" width="6" height="3.5" rx="1" />
+      <path d="M12 9.5c.35 1.9 1.25 2.8 3.1 3.15-1.85.35-2.75 1.25-3.1 3.15-.35-1.9-1.25-2.8-3.1-3.15 1.85-.35 2.75-1.25 3.1-3.15z" />
+    </>
+  ),
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  // A stack of taped moving boxes: everyday (generic) items for the list
+  boxes: (
+    <>
+      <rect x="3" y="13" width="8" height="8" rx="1" />
+      <rect x="13" y="13" width="8" height="8" rx="1" />
+      <rect x="8" y="3.5" width="8" height="8" rx="1" />
+      <path d="M7 13v3M17 13v3M12 3.5v3" />
+    </>
+  ),
+  // A shopping bag with a sparkle: Dolly shopping real stores
+  bagSparkle: (
+    <>
+      <path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      <path d="M12 11.5c.3 1.5 1 2.2 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.3 2.2-1 2.5-2.5z" />
+    </>
+  ),
+  // A checked-off sheet: list items with no prices
+  checklist: (
+    <>
+      <rect x="4.5" y="3" width="15" height="18" rx="2.5" />
+      <path d="m8 8.5 1.3 1.3L11.8 7.3M14 8.5h2.5M8 14.5l1.3 1.3 2.5-2.5M14 14.5h2.5" />
+    </>
+  ),
+  // A store crossed out: stores Dolly can't shop at
+  storeOff: (
+    <>
+      <path d="M3 9 4.6 4h14.8L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+      <path d="M5 12v8h14v-8M10 20v-4.5h4V20" />
+      <path d="M3 3 21 21" />
+    </>
+  ),
+  // The US flag: Dolly shops at US stores
+  usFlag: (
+    <>
+      <path d="M4 21V3" />
+      <path d="M4 4h16v11H4M4 9.5h7V4M11 6.75h9M4 12.25h16" />
+      <path d="M6.3 6.1h.01M8.7 6.1h.01M7.5 7.7h.01" />
+    </>
+  ),
+  // A clock: something that takes a while
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  // A dollar bill: list items with estimated prices
+  money: (
+    <>
+      <rect x="2.5" y="6" width="19" height="12" rx="2" />
+      <path d="M14.2 9.6c-.4-.6-1.2-1-2.2-1-1.2 0-2.1.6-2.1 1.5 0 2 4.3 1 4.3 3.1 0 .9-.9 1.5-2.2 1.5-1 0-1.8-.4-2.2-1M12 7.6v1M12 15.4v1M6 12h.01M18 12h.01" />
+    </>
+  ),
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />,
   send: <path d="M5 12h13M13 6l6 6-6 6" />,
   external: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,

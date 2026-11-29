@@ -4,6 +4,7 @@ import { useOutletContext } from 'react-router-dom'
 import NoGroup from '../components/NoGroup.jsx'
 import MoneyInput from '../components/MoneyInput.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import ShoppingBanner from '../components/ShoppingBanner.jsx'
 import { Icon } from '../components/Icons.jsx'
 import { api } from '../api.js'
 import { useApi } from '../hooks/useApi.js'
@@ -82,6 +83,9 @@ function SharedList() {
   return (
     <>
       <PageHeader title="Shared List" subtitle="Everything your group needs for the new place." />
+
+      {/* While Dolly shops for a new group's list, show what she adds */}
+      <ShoppingBanner moveId={moveId} onProgress={items.reload} />
 
       {(error || items.error) && <p className="form-error">{error || items.error}</p>}
 
@@ -173,7 +177,7 @@ function SharedList() {
                   </td>
                   <td>{item.added_by ?? 'Dolly'}</td>
                   <td>
-                    <div className="item-actions">
+                    <div className="item-actions list-actions">
                       <button
                         type="button"
                         className="item-action-button item-action-note"

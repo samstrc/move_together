@@ -1,7 +1,7 @@
 // A soft ripple that spreads from where you press a button, tab or chip.
 // One listener for the whole app, so components don't each need code for it.
 // Skipped when the user has asked for less motion.
-const SELECTOR = '.btn, .chip, .tab, .rail-btn, .sheet-item'
+const SELECTOR = '.btn, .chip, .tab, .rail-btn, .sheet-item, .wizard-option, .stepper-btn, .pill-step'
 
 export function installPressRipple() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')

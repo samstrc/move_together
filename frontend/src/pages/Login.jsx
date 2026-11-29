@@ -1,9 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { api, setToken } from '../api.js'
+import { returnPath } from '../utils/nav.js'
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  // The page that sent you here to log in (e.g. /group/new), if any.
+  const from = returnPath(location.state, null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -24,7 +28,8 @@ function Login() {
         },
       })
       setToken(data.access_token)
-      navigate('/dashboard')
+      // Back to the page you were trying to open, or the dashboard
+      navigate(from ?? '/dashboard', { replace: Boolean(from) })
     } catch (err) {
       setError(err.message) // e.g. "Invalid email or password"
     } finally {
@@ -36,6 +41,11 @@ function Login() {
     <main className="auth-page">
       <form className="card auth-card" onSubmit={handleSubmit}>
         <h1>Log in</h1>
+        {from === '/group/new' ? (
+          <p className="muted auth-note">Log in, or create an account, to start your group.</p>
+        ) : from ? (
+          <p className="muted auth-note">Log in to continue.</p>
+        ) : null}
 
         <label className="field">
           Email
@@ -54,7 +64,8 @@ function Login() {
         </button>
 
         <p className="auth-switch">
-          New here? <Link to="/signup">Create an account</Link>
+          {/* Passes along where to go afterwards */}
+          New here? <Link to="/signup" state={location.state}>Create an account</Link>
         </p>
       </form>
     </main>
