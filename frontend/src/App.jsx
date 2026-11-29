@@ -37,7 +37,7 @@ function App() {
         <Route path="/budget" element={<Budget />} />
         <Route path="/assistant" element={<Dolly />} />
         <Route path="/group" element={<Group />} />
-        {/* Not in the sidebar: reached from the Group page's "Create group" */}
+        {/* Not in the sidebar: reached from "Start a new group." on the Group page */}
         <Route path="/group/new" element={<NewGroup />} />
         {/* Not in the sidebar: Dolly shopping for a new group's list (from the survey) */}
         <Route path="/group/shopping" element={<DollyShopping />} />

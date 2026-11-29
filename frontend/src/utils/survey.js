@@ -390,7 +390,8 @@ export const SURVEY_CARDS = [
   itemCard('moving', 'For the move itself…', [
     ['moving_boxes', 'Moving Boxes', perPerson(10)],
     ['packing_tape', 'Packing Tape (Rolls)', forGroup(3)],
-    ['packing_paper', 'Bubble Wrap or Packing Paper'],
+    ['bubble_wrap', 'Bubble Wrap'],
+    ['packing_paper', 'Packing Paper'],
     ['markers', 'Permanent Markers'],
     ['mattress_bags', 'Mattress Bags', perBedroom(1)],
   ]),

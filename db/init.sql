@@ -502,7 +502,8 @@ FROM (VALUES
     -- The move itself
     ('moving_boxes',         'Moving Boxes',                       'Moving costs',   2.50),
     ('packing_tape',         'Packing Tape',                       'Moving costs',   5.00),
-    ('packing_paper',        'Bubble Wrap or Packing Paper',       'Moving costs',  20.00),
+    ('bubble_wrap',          'Bubble Wrap',                        'Moving costs',  20.00),
+    ('packing_paper',        'Packing Paper',                      'Moving costs',  15.00),
     ('markers',              'Permanent Markers',                  'Moving costs',   5.00),
     ('mattress_bags',        'Mattress Bags',                      'Moving costs',  10.00)
 ) AS v(preset_key, name, category, typical_price)

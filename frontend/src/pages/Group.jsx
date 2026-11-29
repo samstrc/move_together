@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
-import { Icon } from '../components/Icons.jsx'
+import StartGroupCard from '../components/StartGroupCard.jsx'
 import { api } from '../api.js'
 import { useApi } from '../hooks/useApi.js'
 import { formatDate } from '../utils/format.js'
@@ -182,14 +182,7 @@ function GroupContent({ user, move, selectMove, reloadMoves }) {
             ? "Manage who's moving and the move details."
             : "Join your roommates' group with their invite code, or start a new one for your move."
         }
-      >
-        {move && (
-          <Link to="/group/new" className="btn btn-ghost">
-            <Icon name="plus" size={18} />
-            Create group
-          </Link>
-        )}
-      </PageHeader>
+      />
 
       {(error || details.error) && <p className="form-error">{error || details.error}</p>}
       {message && <p className="form-success">{message}</p>}
@@ -277,44 +270,37 @@ function GroupContent({ user, move, selectMove, reloadMoves }) {
         </>
       )}
 
-      {/* Waits for the group's details, so the cards don't jump around */}
-      {(!move || group || details.error) && (
+      {/* In a group: leaving or deleting it (shown once its details load, so
+          the cards don't jump around). You're in one group at a time, so
+          joining or starting another only shows when you're in none. */}
+      {move && group && (
+        <section className="card">
+          <h2>Leave or delete</h2>
+          <div className="button-row">
+            <button type="button" className="btn btn-ghost" onClick={leaveGroup}>Leave group</button>
+            {isOwner && (
+              <button type="button" className="btn btn-danger" onClick={deleteGroup}>Delete group</button>
+            )}
+          </div>
+          <p className="muted">
+            {isOwner
+              ? 'Transfer ownership before leaving. Deleting removes the group for everyone.'
+              : 'Your past expenses stay in the budget after you leave.'}
+          </p>
+        </section>
+      )}
+
+      {!move && (
         <div className="two-column">
           <form className="card" onSubmit={handleJoin}>
-            <h2>Join a group</h2>
+            <h2>Join a group.</h2>
             <label className="field">
               Invite code
               <input placeholder="MOVE-0000" value={joinCode} onChange={(e) => setJoinCode(e.target.value)} required />
             </label>
             <button type="submit" className="btn btn-primary">Join</button>
           </form>
-
-          {move && group ? (
-            <section className="card">
-              <h2>Leave or delete</h2>
-              <div className="button-row">
-                <button type="button" className="btn btn-ghost" onClick={leaveGroup}>Leave group</button>
-                {isOwner && (
-                  <button type="button" className="btn btn-danger" onClick={deleteGroup}>Delete group</button>
-                )}
-              </div>
-              <p className="muted">
-                {isOwner
-                  ? 'Transfer ownership before leaving. Deleting removes the group for everyone.'
-                  : 'Your past expenses stay in the budget after you leave.'}
-              </p>
-            </section>
-          ) : !move ? (
-            // No group yet: making one is the other way to get started.
-            <section className="card">
-              <h2>Start a new group</h2>
-              <p>Set up your move in a few quick steps, then share the invite code with your roommates.</p>
-              <Link to="/group/new" className="btn btn-primary">
-                <Icon name="plus" size={18} />
-                Create group
-              </Link>
-            </section>
-          ) : null}
+          <StartGroupCard />
         </div>
       )}
     </>

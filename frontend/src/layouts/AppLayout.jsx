@@ -26,7 +26,7 @@ function loadSavedMoveId() {
 function AppLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  // The button that opened the group + account menu, or null when it's closed.
+  // The button that opened the account menu, or null when it's closed.
   const [menuAnchor, setMenuAnchor] = useState(null)
   const closeMenu = useCallback(() => setMenuAnchor(null), [])
   // Going to another page (e.g. the browser's Back button) closes the menu.
@@ -108,22 +108,15 @@ function AppLayout() {
 
   return (
     <>
-      <MobileNav move={move} openMenu={openMenuId} onOpenMenu={openMenu} />
+      <MobileNav openMenu={openMenuId} onOpenMenu={openMenu} />
       <div className="app-shell">
-        <Sidebar user={user} move={move} openMenu={openMenuId} onOpenMenu={openMenu} onLogOut={logOut} />
+        <Sidebar user={user} openMenu={openMenuId} onOpenMenu={openMenu} onLogOut={logOut} />
         <main className={fullHeight ? 'app-content full-height' : 'app-content'}>
           {/* Keyed by page so each page eases in when you navigate */}
           <div className="page" key={pathname}>{content}</div>
         </main>
       </div>
-      <AccountMenu
-        anchor={menuAnchor}
-        onClose={closeMenu}
-        moves={moves ?? []}
-        move={move}
-        onSelectMove={selectMove}
-        onLogOut={logOut}
-      />
+      <AccountMenu anchor={menuAnchor} onClose={closeMenu} onLogOut={logOut} />
     </>
   )
 }
