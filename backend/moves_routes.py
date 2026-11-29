@@ -101,6 +101,11 @@ def create_move(
     db: Connection[DictRow] = Depends(get_db, scope="function"),
 ):
     """Create a move. The creator becomes its owner, and it gets an invite code."""
+    if body.survey is not None and body.survey.fill == "dolly" and not dolly_shopping.ENABLED:
+        raise HTTPException(
+            status_code=403,
+            detail="Dolly can't shop for new groups right now. Add placeholder items instead.",
+        )
     move = db.execute(
         """
         INSERT INTO moves (name, destination, target_date, created_by)

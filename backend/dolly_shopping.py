@@ -58,6 +58,13 @@ from survey import SIZE_NAMES, SIZED_ITEMS, size_note
 router = APIRouter(tags=["assistant"])
 log = logging.getLogger("uvicorn.error")
 
+# Whether new groups can have Dolly shop for their list: DOLLY_SHOPPER_ENABLED
+# in backend/.env. Off unless it says true, since every trip spends OpenAI
+# credits. While it's off, POST /moves refuses fill "dolly", the survey shows
+# her option greyed out, and runs left over from when it was on wait (start)
+# until it's on again.
+ENABLED = os.environ.get("DOLLY_SHOPPER_ENABLED", "").strip().lower() in ("true", "1", "yes")
+
 # How many items Dolly shops for at once. More is faster, but every item is
 # a web search through the OpenAI API, which limits requests per minute.
 CONCURRENCY = int(os.environ.get("DOLLY_SHOPPING_CONCURRENCY", "4"))
@@ -409,6 +416,9 @@ def start(move_id: int) -> None:
     """
     if move_id in _runs:
         return
+    if not ENABLED:
+        log.info("Dolly's shopping is off (DOLLY_SHOPPER_ENABLED), so group %s's run waits", move_id)
+        return
     task = asyncio.get_running_loop().create_task(run(move_id))
     _runs[move_id] = task
     task.add_done_callback(lambda _: _runs.pop(move_id, None))
@@ -445,6 +455,13 @@ async def stop() -> None:
 
 
 # ---------- Progress ----------
+
+@router.get("/shopping/enabled")
+def shopping_enabled():
+    """Whether new groups can have Dolly shop for them (DOLLY_SHOPPER_ENABLED),
+    for the survey's last card."""
+    return {"enabled": ENABLED}
+
 
 @router.get("/moves/{move_id}/shopping")
 def shopping_progress(

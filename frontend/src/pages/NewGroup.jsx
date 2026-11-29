@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useOutletContext } from 'reac
 import { Icon } from '../components/Icons.jsx'
 import SurveyQuestion from '../components/SurveyQuestion.jsx'
 import { api, clearToken } from '../api.js'
+import { useApi } from '../hooks/useApi.js'
 import { formatDate } from '../utils/format.js'
 import {
   NEW_ANSWERS,
@@ -103,8 +104,9 @@ function detailsDone(answers) {
 
 // The card to show. A card needs the answers before it, so one reached with
 // some missing (e.g. Forward after changing an earlier answer) shows the
-// first card that still needs answering instead.
-function resolveStep(wanted, answers) {
+// first card that still needs answering instead. dollyEnabled: whether Dolly
+// can shop for new groups (her card is only reachable then).
+function resolveStep(wanted, answers, dollyEnabled) {
   if (!detailsDone(answers)) return 'details'
   if (wanted === 'details' || wanted === 'start') return wanted
   for (const id of surveyPath(answers)) {
@@ -113,7 +115,8 @@ function resolveStep(wanted, answers) {
     if (!cardComplete(cardById(id, answers), answers)) return id
   }
   // The cards after finish only make sense when something is needed.
-  return (wanted === 'prices' || wanted === 'dolly') && neededCount(answers) > 0 ? wanted : 'finish'
+  const reachable = wanted === 'prices' || (wanted === 'dolly' && dollyEnabled)
+  return reachable && neededCount(answers) > 0 ? wanted : 'finish'
 }
 
 function NewGroup() {
@@ -131,7 +134,11 @@ function NewGroup() {
   const [created, setCreated] = useState(null) // { moveId, itemsAdded, shopping }
   const [error, setError] = useState('')
 
-  const step = resolveStep(location.state?.step ?? 'details', answers)
+  // Whether Dolly can shop for new groups (DOLLY_SHOPPER_ENABLED on the server).
+  const shopper = useApi('/shopping/enabled')
+  const dollyEnabled = shopper.data?.enabled === true
+
+  const step = resolveStep(location.state?.step ?? 'details', answers, dollyEnabled)
   const card = cardById(step, answers)
 
   // Each new card starts at the top of the page.
@@ -251,6 +258,7 @@ function NewGroup() {
             onPlaceholders={() =>
               neededCount(answers) > 0 ? goTo('prices') : create('empty', surveyBody(answers, 'plain'))
             }
+            dollyEnabled={dollyEnabled}
             onDolly={() => goTo('dolly')}
           />
         )}
@@ -426,7 +434,7 @@ function SurveyCard({ card, answers, onChange, onItems, onQuantities, onNext }) 
 
 // After the survey: fill the list with placeholder items, or have Dolly find
 // real ones.
-function FinishCard({ answers, creating, error, onPlaceholders, onDolly }) {
+function FinishCard({ answers, creating, error, dollyEnabled, onPlaceholders, onDolly }) {
   const headingRef = useFocusOnMount()
   const needed = neededCount(answers)
   return (
@@ -456,16 +464,18 @@ function FinishCard({ answers, creating, error, onPlaceholders, onDolly }) {
           disabled={Boolean(creating)}
           busy={creating === 'empty'}
         />
+        {/* Off on the server (DOLLY_SHOPPER_ENABLED): shown, but not available */}
         <BigChoice
           icon="bagSparkle"
           title="Have Dolly Find Real Items"
           text={
-            needed === 0
+            dollyEnabled && needed === 0
               ? 'You already have everything, so there’s nothing for Dolly to shop for.'
               : 'Dolly shops real stores for everything you need and adds actual products to your list, with prices and links.'
           }
+          badge={dollyEnabled ? null : 'Coming Soon'}
           onClick={onDolly}
-          disabled={Boolean(creating) || needed === 0}
+          disabled={!dollyEnabled || Boolean(creating) || needed === 0}
         />
       </div>
 
@@ -589,7 +599,7 @@ function DollyCard({ answers, creating, error, onStart, onBack }) {
 }
 
 // A big choice card: icon, title, and a sentence about it.
-function BigChoice({ icon, title, text, onClick, disabled = false, busy = false }) {
+function BigChoice({ icon, title, text, badge, onClick, disabled = false, busy = false }) {
   const id = useId()
   return (
     <button
@@ -598,7 +608,7 @@ function BigChoice({ icon, title, text, onClick, disabled = false, busy = false 
       onClick={onClick}
       disabled={disabled}
       aria-busy={busy || undefined}
-      aria-labelledby={`${id}-title`}
+      aria-labelledby={badge ? `${id}-title ${id}-badge` : `${id}-title`}
       aria-describedby={`${id}-text`}
     >
       <span className="wizard-option-icon">
@@ -606,6 +616,7 @@ function BigChoice({ icon, title, text, onClick, disabled = false, busy = false 
       </span>
       <span className="wizard-option-title" id={`${id}-title`}>{title}</span>
       <span className="wizard-option-text" id={`${id}-text`}>{text}</span>
+      {badge && <span className="box-label" id={`${id}-badge`}>{badge}</span>}
     </button>
   )
 }

@@ -2692,14 +2692,19 @@ a.dolly-card-title:hover {
   transition-duration: var(--dur-1);
 }
 
-/* Not available (e.g. nothing for Dolly to shop for): faded */
+/* Not available (Dolly's shopping is off, or there's nothing for her to shop
+   for): faded, but a "Coming Soon" label stays clear */
 .wizard-option:disabled {
   cursor: not-allowed;
   background: var(--sunk);
 }
 
-.wizard-option:disabled:not(.is-busy) > * {
+.wizard-option:disabled:not(.is-busy) > :not(.box-label) {
   opacity: 0.72;
+}
+
+.wizard-option .box-label {
+  margin: 4px 0 0;
 }
 
 /* The choice being saved stays bright while it works */
