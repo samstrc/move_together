@@ -1,7 +1,8 @@
 // Planned work is tracked in GitHub Issues:
 // https://github.com/samstrc/move_together/issues
 
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
 import PublicLayout from './layouts/PublicLayout.jsx'
 import AppLayout from './layouts/AppLayout.jsx'
 import Home from './pages/Home.jsx'
@@ -25,7 +26,9 @@ function App() {
     <Routes>
       {/* Public pages: top navbar + footer */}
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<Home />} />
+        {/* The iOS app skips the marketing page: straight to your dashboard
+            (which sends you to log in first if you aren't). */}
+        <Route path="/" element={Capacitor.isNativePlatform() ? <Navigate to="/dashboard" replace /> : <Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Route>

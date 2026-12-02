@@ -88,6 +88,27 @@ or enter the parts separately: host `localhost`, port `5432`, database
 | `docker compose up -d --build` | Rebuild after changing `requirements.txt` or `package.json` |
 | `docker compose down -v && docker compose up -d` | Reset the database to the sample data in `db/init.sql` |
 
+## iOS app
+
+The iOS app wraps the same React frontend with
+[Capacitor](https://capacitorjs.com): a native iPhone/iPad app that shows
+the web app. The native project is in `frontend/ios`. It talks to the
+deployed API on Render (`frontend/.env.ios`), so you don't need Docker for it.
+
+You need a Mac with Xcode. Then, from `frontend/`:
+
+```
+npm install
+npm run ios          # builds the web app, copies it into the iOS project, opens Xcode
+```
+
+In Xcode, pick a simulator (or your iPhone) and press Run. To run on your own
+iPhone, choose your Apple ID as the Team under Signing & Capabilities.
+Publishing to the App Store needs a paid Apple Developer account.
+
+After changing the frontend, run `npm run build:ios` (or `npm run ios`) again
+so the app gets the new build.
+
 ## Troubleshooting
 
 - **`env file ... not found`**: you skipped step 1.
